@@ -9,34 +9,40 @@
 <title>日報メモ</title>
 <style>
 :root {
-  --bg: #f4f6f8;
+  --bg: #eef1f5;
   --card: #ffffff;
-  --text: #1c2430;
-  --muted: #6b7684;
-  --line: #d9dfe6;
+  --text: #17202b;
+  --muted: #687586;
+  --line: #dde3ea;
   --accent: #1f6feb;
+  --accent-soft: #e6efff;
   --accent-text: #ffffff;
   --danger: #c0392b;
-  --chip: #e8eef7;
+  --chip: #edf1f6;
   --chip-on: #1f6feb;
   --ok: #1a7f4b;
+  --bar: rgba(255,255,255,0.92);
+  --shadow: 0 1px 2px rgba(16,24,40,0.06), 0 2px 8px rgba(16,24,40,0.05);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #11161c;
-    --card: #1b222b;
+    --bg: #0e1318;
+    --card: #19212a;
     --text: #e8edf3;
     --muted: #93a0af;
-    --line: #2c3743;
+    --line: #2a3541;
     --accent: #4c8dff;
+    --accent-soft: #1d2a40;
     --accent-text: #08111f;
     --danger: #ff7b6b;
-    --chip: #263242;
+    --chip: #232e3a;
     --chip-on: #4c8dff;
     --ok: #4cc38a;
+    --bar: rgba(25,33,42,0.94);
+    --shadow: none;
   }
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; }
 body {
   background: var(--bg);
@@ -44,30 +50,47 @@ body {
   font-family: -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif;
   font-size: 17px;
   line-height: 1.4;
-  padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
-  max-width: 560px;
-  margin: 0 auto;
 }
-h1 { font-size: 20px; margin: 4px 0 12px; }
+/* 上のバー：日付と、その日の件数・合計が、いつも見える */
+.appbar {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bar);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+}
+.appbar-in { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.appbar h1 { font-size: 19px; margin: 0; flex: 1; min-width: 0; }
+.appbar .date-sm { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+.pill { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 6px 12px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+main { max-width: 560px; margin: 0 auto; padding: 14px 16px calc(96px + env(safe-area-inset-bottom)); }
+.tab { display: none; }
+.tab.on { display: block; }
 .card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: 16px;
+  padding: 16px;
   margin-bottom: 14px;
+  box-shadow: var(--shadow);
 }
-label { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 6px; }
+.card-title { font-size: 15px; font-weight: 700; color: var(--muted); margin: 0 0 10px; letter-spacing: 0.02em; }
+label { display: block; font-size: 14px; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
 label:first-child { margin-top: 0; }
+.lrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 6px; }
+.lrow label { margin: 0; }
 input[type=text], input[type=number], input[type=date], input[type=tel] {
   width: 100%;
-  min-height: 48px;
-  font-size: 17px;
-  padding: 8px 12px;
+  min-height: 50px;
+  font-size: 18px;
+  padding: 8px 14px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--bg);
   color: var(--text);
+  -webkit-appearance: none; appearance: none;
 }
+input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
 .row { display: flex; gap: 8px; }
 .row > * { flex: 1; min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -82,12 +105,12 @@ input[type=text], input[type=number], input[type=date], input[type=tel] {
 }
 .chipgroup { display: inline-flex; gap: 4px; }
 .chipx { min-width: 44px; padding: 8px 10px; color: var(--danger); }
-.chip.on { background: var(--chip-on); color: var(--accent-text); border-color: var(--chip-on); }
-.num { min-width: 52px; flex: 0 0 auto; }
-button { font-family: inherit; }
+.chip.on { background: var(--chip-on); color: var(--accent-text); border-color: var(--chip-on); font-weight: 700; }
+.num { min-width: 56px; flex: 0 0 auto; }
+button { font-family: inherit; cursor: pointer; }
 .btn {
-  min-height: 52px;
-  border-radius: 12px;
+  min-height: 54px;
+  border-radius: 14px;
   border: 0;
   font-size: 18px;
   font-weight: 700;
@@ -98,107 +121,159 @@ button { font-family: inherit; }
 }
 .btn.sub { background: var(--chip); color: var(--text); font-weight: 600; }
 .btn.ghost { background: transparent; color: var(--danger); border: 1px solid var(--line); font-weight: 600; }
-.btn.now { min-height: 48px; width: auto; flex: 0 0 auto; padding: 8px 14px; font-size: 16px; }
+.btn.now { min-height: 50px; width: auto; flex: 0 0 auto; padding: 8px 16px; font-size: 16px; }
+/* GPSのボタン（いまの場所） */
+.gps {
+  min-height: 40px; padding: 6px 12px; border-radius: 20px;
+  border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+  font-size: 15px; font-weight: 700; white-space: nowrap;
+}
+.gps:disabled { opacity: 0.6; }
+.geo { font-size: 14px; color: var(--muted); margin-top: 6px; min-height: 0; }
+.geo .chip { min-height: 38px; padding: 6px 12px; font-size: 15px; background: var(--accent-soft); border-color: var(--accent-soft); }
 .list { list-style: none; margin: 0; padding: 0; }
 .list li {
   display: flex; align-items: center; gap: 10px;
-  padding: 10px 0; border-bottom: 1px solid var(--line);
+  padding: 12px 0; border-bottom: 1px solid var(--line);
 }
 .list li:last-child { border-bottom: 0; }
-.list .no { color: var(--muted); width: 28px; flex: 0 0 auto; }
-.list .body { flex: 1; min-width: 0; font-size: 16px; }
-.list .sub { color: var(--muted); font-size: 14px; }
-.list .edit { flex: 0 0 auto; min-width: 44px; min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--accent); border-radius: 10px; font-size: 16px; }
-.list li.editing { background: var(--chip); border-radius: 10px; }
-.list .del { flex: 0 0 auto; min-width: 44px; min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--danger); border-radius: 10px; font-size: 16px; }
+.list .no { color: var(--accent); font-weight: 700; width: 28px; height: 28px; flex: 0 0 auto; border-radius: 50%; background: var(--accent-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+.list .body { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
+.list .sub { color: var(--muted); font-size: 14px; font-weight: 400; }
+.list .edit { flex: 0 0 auto; min-width: 48px; min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--accent); border-radius: 10px; font-size: 15px; }
+.list li.editing { background: var(--accent-soft); border-radius: 12px; padding-left: 6px; padding-right: 6px; }
+.list .del { flex: 0 0 auto; min-width: 48px; min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--danger); border-radius: 10px; font-size: 15px; }
 textarea {
   width: 100%; min-height: 150px; font-size: 16px; padding: 10px 12px;
-  border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text);
   font-family: ui-monospace, Menlo, monospace;
 }
-.sum { display: flex; justify-content: space-between; font-size: 16px; margin-bottom: 8px; }
-.toast { color: var(--ok); min-height: 22px; margin-top: 8px; font-size: 15px; }
+.sum { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.sum strong { font-size: 18px; }
+.sum span { font-size: 22px; font-weight: 800; color: var(--accent); }
+.toast { color: var(--ok); min-height: 22px; margin-top: 8px; font-size: 15px; font-weight: 600; text-align: center; }
 .hint { color: var(--muted); font-size: 14px; margin-top: 8px; }
 .stack > * + * { margin-top: 10px; }
+/* 下のタブ */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  background: var(--bar);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+}
+.tabbar-in { max-width: 560px; margin: 0 auto; display: flex; }
+.tabbar button {
+  flex: 1; border: 0; background: transparent; color: var(--muted);
+  min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 13px; font-weight: 700;
+}
+.tabbar button svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar button.on { color: var(--accent); }
+.badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 11px; line-height: 18px; margin-left: 2px; vertical-align: top; }
 </style>
 </head>
 <body>
-<h1>日報メモ</h1>
+<header class="appbar">
+  <div class="appbar-in">
+    <h1>日報メモ<span class="date-sm" id="barDate"></span></h1>
+    <span class="pill" id="barSum">0件 0円</span>
+  </div>
+</header>
 
-<div class="card">
-  <label for="date">日付</label>
-  <input type="date" id="date">
-  <div class="hint" id="dateJp" style="font-size:16px;color:var(--text);margin-top:8px"></div>
-</div>
-
-<div class="card">
-  <div id="editNote" style="display:none;font-weight:700;color:var(--accent);margin-bottom:8px"></div>
-  <label>人数</label>
-  <div class="chips" id="people"></div>
-
-  <label for="from">乗車地</label>
-  <input type="text" id="from" list="placesFrom" autocomplete="off">
-  <div class="chips" id="fromChips"></div>
-
-  <label for="to">降車地</label>
-  <input type="text" id="to" list="placesTo" autocomplete="off">
-  <div class="chips" id="toChips"></div>
-
-  <label for="time">降車時刻（4桁）（あとで入れてもOK）</label>
-  <div class="row">
-    <input type="tel" id="time" inputmode="numeric" maxlength="4">
-    <button class="btn sub now" id="nowBtn" type="button">いま</button>
+<main>
+<section class="tab on" id="tabInput">
+  <div class="card">
+    <label for="date">日付</label>
+    <input type="date" id="date">
+    <div class="hint" id="dateJp" style="font-size:16px;color:var(--text);margin-top:8px"></div>
   </div>
 
-  <label for="fare">料金（円）（あとで入れてもOK）</label>
-  <input type="tel" id="fare" inputmode="numeric">
+  <div class="card">
+    <div id="editNote" style="display:none;font-weight:700;color:var(--accent);margin-bottom:8px"></div>
+    <label>人数</label>
+    <div class="chips" id="people"></div>
 
-  <label>支払い方法（なくてもOK）</label>
-  <div class="chips" id="pays"></div>
+    <div class="lrow"><label for="from">乗車地</label><button class="gps" id="gpsFrom" type="button">📍 いまの場所</button></div>
+    <input type="text" id="from" list="placesFrom" autocomplete="off">
+    <div class="geo" id="geoFrom"></div>
+    <div class="chips" id="fromChips"></div>
 
-  <label for="toll">高速代（円）（なければ、空のまま）</label>
-  <input type="tel" id="toll" inputmode="numeric">
+    <div class="lrow"><label for="to">降車地</label><button class="gps" id="gpsTo" type="button">📍 いまの場所</button></div>
+    <input type="text" id="to" list="placesTo" autocomplete="off">
+    <div class="geo" id="geoTo"></div>
+    <div class="chips" id="toChips"></div>
 
-  <label for="tollBack">帰り高速代（円）（なければ、空のまま）</label>
-  <input type="tel" id="tollBack" inputmode="numeric">
+    <label for="time">降車時刻（4桁）（あとで入れてもOK）</label>
+    <div class="row">
+      <input type="tel" id="time" inputmode="numeric" maxlength="4">
+      <button class="btn sub now" id="nowBtn" type="button">いま</button>
+    </div>
 
-  <label>備考（なくてもOK）</label>
-  <div class="chips" id="notes" style="display:none"></div>
-  <input type="text" id="note" autocomplete="off" style="margin-top:8px">
+    <label for="fare">料金（円）（あとで入れてもOK）</label>
+    <input type="tel" id="fare" inputmode="numeric">
 
-  <div style="margin-top:14px"><button class="btn" id="addBtn" type="button">追加</button></div>
-  <div style="margin-top:8px"><button class="btn sub" id="cancelEditBtn" type="button" style="display:none">直すのを、やめる</button></div>
-  <div class="toast" id="toast" role="status"></div>
-</div>
+    <label>支払い方法（なくてもOK）</label>
+    <div class="chips" id="pays"></div>
 
-<div class="card">
-  <div class="sum"><strong id="count">0件</strong><span id="total">合計 0円</span></div>
-  <ul class="list" id="list"></ul>
-  <div class="hint" id="emptyHint">まだ記録がありません。</div>
-</div>
+    <label for="toll">高速代（円）（なければ、空のまま）</label>
+    <input type="tel" id="toll" inputmode="numeric">
 
-<div class="card">
-  <label style="margin:0 0 8px">たまっている日（タップで、その日を表示）</label>
-  <ul class="list" id="dayList"></ul>
-  <div class="hint" id="dayEmpty">まだ、たまっている日はありません。</div>
-</div>
+    <label for="tollBack">帰り高速代（円）（なければ、空のまま）</label>
+    <input type="tel" id="tollBack" inputmode="numeric">
 
-<div class="card stack">
-  <label style="margin:0">出力する範囲</label>
-  <div class="chips" id="scope">
-    <button type="button" class="chip" data-scope="day">この日だけ</button>
-    <button type="button" class="chip" data-scope="unsent">未送信を全部</button>
-    <button type="button" class="chip" data-scope="all">全部の日</button>
+    <label>備考（なくてもOK）</label>
+    <div class="chips" id="notes" style="display:none"></div>
+    <input type="text" id="note" autocomplete="off" style="margin-top:8px">
+
+    <div style="margin-top:16px"><button class="btn" id="addBtn" type="button">追加</button></div>
+    <div style="margin-top:8px"><button class="btn sub" id="cancelEditBtn" type="button" style="display:none">直すのを、やめる</button></div>
+    <div class="toast" id="toast" role="status"></div>
   </div>
-  <label for="out" style="margin:0">日報用テキスト</label>
-  <textarea id="out"></textarea>
-  <button class="btn sub" id="resetBtn" type="button">直した文を、もとに戻す</button>
-  <button class="btn" id="copyBtn" type="button">コピー</button>
-  <button class="btn sub" id="shareBtn" type="button">共有（AirDrop・メッセージなど）</button>
-  <button class="btn sub" id="sentBtn" type="button">送信済みにする</button>
-  <button class="btn ghost" id="clearBtn" type="button">この日の記録を全部消す</button>
-  <div class="hint">日報用テキストは、文字を直せます。直した文は、コピーや共有に、そのまま使われます（記録を、足したり消したり、日や範囲を、切り替えると、直した文は、消えて、もとの文になります）。入力した内容は、このiPhoneの中にだけ保存されます。</div>
-</div>
+</section>
+
+<section class="tab" id="tabList">
+  <div class="card">
+    <div class="sum"><strong id="count">0件</strong><span id="total">合計 0円</span></div>
+    <div class="hint" id="listDate" style="margin:0 0 6px"></div>
+    <ul class="list" id="list"></ul>
+    <div class="hint" id="emptyHint">まだ記録がありません。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">たまっている日（「開く」で、その日を表示）</div>
+    <ul class="list" id="dayList"></ul>
+    <div class="hint" id="dayEmpty">まだ、たまっている日はありません。</div>
+  </div>
+</section>
+
+<section class="tab" id="tabSend">
+  <div class="card stack">
+    <div class="card-title" style="margin:0">出力する範囲</div>
+    <div class="chips" id="scope">
+      <button type="button" class="chip" data-scope="day">この日だけ</button>
+      <button type="button" class="chip" data-scope="unsent">未送信を全部</button>
+      <button type="button" class="chip" data-scope="all">全部の日</button>
+    </div>
+    <label for="out" style="margin:0">日報用テキスト</label>
+    <textarea id="out"></textarea>
+    <button class="btn sub" id="resetBtn" type="button">直した文を、もとに戻す</button>
+    <button class="btn" id="copyBtn" type="button">コピー</button>
+    <button class="btn sub" id="shareBtn" type="button">共有（AirDrop・メッセージなど）</button>
+    <button class="btn sub" id="sentBtn" type="button">送信済みにする</button>
+    <button class="btn ghost" id="clearBtn" type="button">この日の記録を全部消す</button>
+    <div class="hint">日報用テキストは、文字を直せます。直した文は、コピーや共有に、そのまま使われます（記録を、足したり消したり、日や範囲を、切り替えると、直した文は、消えて、もとの文になります）。入力した内容は、このiPhoneの中にだけ保存されます。</div>
+  </div>
+</section>
+</main>
+
+<nav class="tabbar" aria-label="画面の切り替え">
+  <div class="tabbar-in">
+    <button type="button" class="on" data-tab="tabInput"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>入力</button>
+    <button type="button" data-tab="tabList"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>記録</button>
+    <button type="button" data-tab="tabSend"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg><span>送る<span class="badge" id="unsentBadge" style="display:none"></span></span></button>
+  </div>
+</nav>
 
 <datalist id="placesFrom"></datalist>
 <datalist id="placesTo"></datalist>
@@ -429,7 +504,7 @@ textarea {
         trips.splice(i, 1); delete sent[$("date").value]; save(KEY_SENT, sent); save(KEY_DAYS, days); renderAll();
       });
       var edit = document.createElement("button"); edit.className = "edit"; edit.type = "button"; edit.textContent = "編集";
-      edit.addEventListener("click", function () { startEdit(i, t); renderList(); window.scrollTo(0, 0); });
+      edit.addEventListener("click", function () { startEdit(i, t); renderList(); showTab("tabInput"); });
       if (editIndex === i && editDate === $("date").value) li.className = "editing";
       li.appendChild(no); li.appendChild(body); li.appendChild(edit); li.appendChild(del);
       ul.appendChild(li);
@@ -438,6 +513,12 @@ textarea {
     $("count").textContent = trips.length + "件";
     $("total").textContent = "合計 " + total.toLocaleString("ja-JP") + "円";
     $("emptyHint").style.display = trips.length ? "none" : "block";
+    $("barDate").textContent = dayJp($("date").value);
+    $("listDate").textContent = dayJp($("date").value) + " の記録";
+    $("barSum").textContent = trips.length + "件 " + total.toLocaleString("ja-JP") + "円";
+    var unsentCount = daysWithTrips().filter(function (k) { return !sent[k]; }).length;
+    $("unsentBadge").textContent = String(unsentCount);
+    $("unsentBadge").style.display = unsentCount ? "inline-block" : "none";
     renderDays();
     $("out").value = buildText();
     var chips = document.querySelectorAll("#scope .chip");
@@ -477,7 +558,7 @@ textarea {
       body.appendChild(document.createElement("br")); body.appendChild(tag);
       var go = document.createElement("button"); go.className = "del"; go.type = "button"; go.textContent = "開く";
       go.style.color = "var(--accent)";
-      go.addEventListener("click", function () { if (editIndex !== null) { endEdit(); clearForm(); } $("date").value = k; renderAll(); window.scrollTo(0, 0); });
+      go.addEventListener("click", function () { if (editIndex !== null) { endEdit(); clearForm(); } $("date").value = k; renderAll(); showTab("tabList"); });
       li.appendChild(body); li.appendChild(go);
       ul.appendChild(li);
     });
@@ -627,6 +708,102 @@ textarea {
       window.setTimeout(function () { try { el.select(); el.setSelectionRange(0, 9999); } catch (e) { /* ignore */ } }, 0);
     });
   });
+
+  // ---------- 下のタブ ----------
+  function showTab(id) {
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) tabs[i].className = "tab" + (tabs[i].id === id ? " on" : "");
+    var bs = document.querySelectorAll(".tabbar button");
+    for (var j = 0; j < bs.length; j++) bs[j].className = bs[j].getAttribute("data-tab") === id ? "on" : "";
+    window.scrollTo(0, 0);
+  }
+  var tabButtons = document.querySelectorAll(".tabbar button");
+  for (var tb = 0; tb < tabButtons.length; tb++) {
+    tabButtons[tb].addEventListener("click", function () { showTab(this.getAttribute("data-tab")); });
+  }
+
+  // ---------- GPSで、いまの場所を入れる ----------
+  // 国土地理院の「逆ジオコーダ」（無料・登録なし）で、緯度経度から、市区町村コードと町名を出す。
+  // 市区町村コードの名前は、地理院の muni.js から読み、このiPhoneに覚えておく（2回目からは速い）。
+  var KEY_MUNI = "nippo.muni.v1";
+  var muni = load(KEY_MUNI, null);
+  function getMuni() {
+    if (muni) return Promise.resolve(muni);
+    return fetch("https://maps.gsi.go.jp/js/muni.js").then(function (r) { return r.text(); }).then(function (txt) {
+      var map = {}, re = /\["(\d+)"\]\s*=\s*'([^']*)'/g, m;
+      while ((m = re.exec(txt))) { var p = m[2].split(","); map[String(parseInt(m[1], 10))] = p[3] || ""; }
+      muni = map; save(KEY_MUNI, map); return map;
+    });
+  }
+  function getPosition() {
+    return new Promise(function (resolve, reject) {
+      if (!navigator.geolocation) { reject(new Error("この端末では、場所がとれません")); return; }
+      navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+    });
+  }
+  // 「銀座四丁目」→「銀座」、「浦和区」→「浦和」、「横浜市」→「横浜」
+  function stripChome(t) { return (t || "").replace(/[一二三四五六七八九十〇０-９0-9]+丁目$/, "").replace(/[０-９0-9]+番?町?$/, "").trim(); }
+  function stripTail(t) { return (t || "").replace(/(市|区|町|村)$/, "").trim(); }
+  function candidatesOf(code, town, name) {
+    // name の例：「中央区」「横浜市　中区」「さいたま市　浦和区」「船橋市」
+    var parts = String(name || "").split(/[\s　]+/).filter(Boolean);
+    var city = parts[0] || "", ward = parts[1] || "";
+    var townShort = stripChome(town);
+    var c = parseInt(code, 10);
+    var tokyo23 = c >= 13101 && c <= 13123;
+    var list = [];
+    function add(v) { v = (v || "").trim(); if (v && list.indexOf(v) < 0) list.push(v); }
+    if (tokyo23) { add(townShort); add(city); }
+    else {
+      // いつも使うボタン（横浜・浦和など）と同じ名前があれば、それを一番に
+      var fixed = FROM_FIXED.concat(TO_FIXED);
+      [stripTail(city), stripTail(ward), townShort].forEach(function (v) { if (fixed.indexOf(v) >= 0) add(v); });
+      add(stripTail(city)); add(ward); add(townShort);
+    }
+    return list;
+  }
+  function fillByGps(inputId, geoId, btnId) {
+    var btn = $(btnId), geo = $(geoId);
+    btn.disabled = true; btn.textContent = "📍 さがしています…"; geo.textContent = "";
+    var pos;
+    getPosition().then(function (p) {
+      pos = p;
+      return Promise.all([
+        fetch("https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=" + p.coords.latitude + "&lon=" + p.coords.longitude).then(function (r) { return r.json(); }),
+        getMuni()
+      ]);
+    }).then(function (res) {
+      var r = res[0] && res[0].results;
+      if (!r) throw new Error("この場所の地名が、見つかりませんでした");
+      var cands = candidatesOf(r.muniCd, r.lv01Nm, res[1][String(parseInt(r.muniCd, 10))]);
+      if (!cands.length) throw new Error("この場所の地名が、見つかりませんでした");
+      $(inputId).value = cands[0];
+      // 降車地をGPSで入れた時は、降車時刻が空なら、いまの時刻も入れる
+      var timeMsg = "";
+      if (inputId === "to" && !$("time").value.trim()) { $("time").value = nowHHMM(); timeMsg = "（降車時刻も、いまの時刻にしました）"; }
+      geo.innerHTML = "";
+      var lab = document.createElement("span"); lab.textContent = "ほかの言い方: "; geo.appendChild(lab);
+      var chips = document.createElement("div"); chips.className = "chips"; chips.style.marginTop = "4px";
+      cands.slice(1).forEach(function (cnd) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = cnd;
+        b.addEventListener("click", function () { $(inputId).value = cnd; });
+        chips.appendChild(b);
+      });
+      if (cands.length > 1) { geo.appendChild(chips); } else { geo.textContent = ""; }
+      if (timeMsg) { var tm = document.createElement("div"); tm.textContent = timeMsg; geo.appendChild(tm); }
+    }).catch(function (e) {
+      var msg = (e && e.code === 1) ? "場所の使用が許可されていません。iPhoneの設定 → プライバシー → 位置情報 → Safari で「使用中のみ」にしてください。"
+        : (e && e.code === 3) ? "場所がとれませんでした（時間切れ）。もう一度押してください。"
+        : (e && e.message) ? e.message : "場所がとれませんでした";
+      geo.textContent = msg;
+    }).then(function () { btn.disabled = false; btn.textContent = "📍 いまの場所"; });
+  }
+  $("gpsFrom").addEventListener("click", function () { fillByGps("from", "geoFrom", "gpsFrom"); });
+  $("gpsTo").addEventListener("click", function () { fillByGps("to", "geoTo", "gpsTo"); });
+  // 追加・取り消しの時は、GPSの候補も消す
+  var _clearForm = clearForm;
+  clearForm = function () { _clearForm(); $("geoFrom").textContent = ""; $("geoTo").textContent = ""; };
+  window.__nippoTest = { candidatesOf: candidatesOf, showTab: showTab };
   renderPeople(); renderPay(); renderNotes(); renderAll();
 })();
 </script>
